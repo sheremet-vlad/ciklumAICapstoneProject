@@ -1,0 +1,32 @@
+graph TD
+    %% User Interaction
+    A[User / Web Browser] -->|HTTP POST JSON (URL)| B(AnalysisController)
+    
+    %% Git Cloning
+    B -->|Requested Repo URL| C{GitService}
+    C -->|JGit Clone Operation| D[(Temporary Java Dir)]
+    
+    %% Execution Service
+    B -->|Passes Cloned Path| E[AnalysisService]
+    
+    %% Data Ingestion Pipeline (RAG)
+    E -->|1. Ingest Documents| F[RagKnowledgeBase]
+    F -->|Filters .java, .xml, .md| D
+    F -.->|Store Local Embeddings| G[(InMemoryEmbeddingStore)]
+    
+    %% Agent Framework
+    E -->|2. Initialize AiServices| H[ProjectAgent Interface]
+    H -.->|Context Search| G
+    
+    %% LLM Execution
+    E -->|3. executeTask() Prompt| J[Google Gemini 2.5 Flash]
+    J <--> H
+    
+    %% Tool Calling
+    H -.->|Invoke via LLM| I[FileWriterTool / RepositoryReaderTool]
+    I -->|List Files / Read Text| D
+    I -->|Writes File| D
+    
+    %% Response
+    H -->|Markdown Context| B
+    B -->|JSON Reply| A

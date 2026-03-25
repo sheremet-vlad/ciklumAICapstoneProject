@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciklum Auto-Architect Agent</title>
+    <!-- Marked.js for markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --container-bg: rgba(30, 41, 59, 0.7);
+            --primary-color: #38bdf8;
+            --text-color: #f8fafc;
+            --secondary-text: #94a3b8;
+            --error-color: #f87171;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--container-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            margin-top: 2rem;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            font-size: 2.5rem;
+            background: -webkit-linear-gradient(45deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2.5rem;
+            position: relative;
+        }
+
+        input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.1);
+        }
+
+        button {
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, #0284c7, #4f46e5);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 140px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(79, 70, 229, 0.8);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #error-msg {
+            color: var(--error-color);
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            display: none;
+            text-align: center;
+            padding: 10px;
+            background: rgba(248, 113, 113, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(248, 113, 113, 0.2);
+        }
+
+        .status-msg {
+            color: var(--primary-color);
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .result-container {
+            margin-top: 3rem;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .markdown-body {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2.5rem;
+            border-radius: 16px;
+            line-height: 1.6;
+            color: #cbd5e1;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+            color: #f1f5f9;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 0.5rem;
+            margin-top: 2rem;
+        }
+
+        .markdown-body h1:first-child, .markdown-body h2:first-child {
+            margin-top: 0;
+        }
+
+        .markdown-body pre {
+            background: #0f172a;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .markdown-body code {
+            font-family: monospace;
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .markdown-body pre code {
+            background: none;
+            padding: 0;
+        }
+        
+        .markdown-body a {
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Auto-Architect Agent</h1>
+        <p style="text-align: center; color: var(--secondary-text); font-size: 1.1rem; line-height: 1.5;">
+            Simply paste a remote GitHub URL or a local system path. <br>
+            The Agent will autonomously clone, analyze, and generate a structural summary.
+        </p>
+        
+        <form class="form-group" id="analyze-form">
+            <input type="text" id="repo-url" placeholder="e.g., https://github.com/langchain4j/langchain4j-examples or /Users/vladsheremet/projects/capstone_project" autocomplete="off">
+            <button type="submit" id="analyze-btn">
+                <span id="btn-text">Analyze</span>
+                <div class="loader" id="btn-loader"></div>
+            </button>
+        </form>
+        
+        <div id="error-msg"></div>
+        <div id="status-msg" class="status-msg">Cloning repository and analyzing... This usually takes 10-30 seconds depending on repository size.</div>
+
+        <div class="result-container" id="result-container">
+            <h2 style="color: var(--primary-color);">Analysis Summary</h2>
+            <div class="markdown-body" id="summary-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('analyze-form');
+        const btn = document.getElementById('analyze-btn');
+        const input = document.getElementById('repo-url');
+        const btnText = document.getElementById('btn-text');
+        const loader = document.getElementById('btn-loader');
+        const resultContainer = document.getElementById('result-container');
+        const summaryContent = document.getElementById('summary-content');
+        const errorMsg = document.getElementById('error-msg');
+        const statusMsg = document.getElementById('status-msg');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent any default browser reload
+
+            const url = input.value.trim();
+            if (!url) {
+                showError("Please enter a repository URL or local absolute path.");
+                return;
+            }
+
+            // Prevent double-submissions
+            if (btn.disabled) return;
+
+            // UI Loading state
+            btn.disabled = true;
+            input.disabled = true;
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            resultContainer.style.display = 'none';
+            errorMsg.style.display = 'none';
+            statusMsg.style.display = 'block';
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to analyze repository');
+                }
+
+                // Render Summary
+                summaryContent.innerHTML = marked.parse(data.summary);
+                resultContainer.style.display = 'block';
+
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                // UI Reset state
+                btn.disabled = false;
+                input.disabled = false;
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+                statusMsg.style.display = 'none';
+            }
+        });
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            errorMsg.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
