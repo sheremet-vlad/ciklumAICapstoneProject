@@ -33,6 +33,20 @@ public class RepositoryReaderTool {
         }
     }
 
+    @Tool("Returns a high-level tree overview of the repository directories (ignores deep files). Call this first on large projects to understand the architecture instantly!")
+    public String getProjectTree() {
+        Path targetPath = Paths.get(basePath);
+        try (Stream<Path> stream = Files.walk(targetPath, 4)) {
+            return stream
+                    .filter(Files::isDirectory)
+                    .map(p -> targetPath.relativize(p).toString())
+                    .filter(s -> !s.isEmpty() && !s.contains(".git") && !s.contains("node_modules") && !s.contains("target") && !s.contains("build") && !s.contains("vendor"))
+                    .collect(Collectors.joining("\n"));
+        } catch (IOException e) {
+            return "Error retrieving project tree: " + e.getMessage();
+        }
+    }
+
     @Tool("Reads the content of a specific file in the repository given its relative path.")
     public String readFileContent(String relativeFilePath) {
         Path targetPath = Paths.get(basePath, relativeFilePath);

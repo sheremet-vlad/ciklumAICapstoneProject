@@ -42,7 +42,9 @@ public class RagKnowledgeBase {
                     })
                     .filter(p -> {
                         String pathStr = p.toString();
-                        return !pathStr.contains("target") && !pathStr.contains(".idea") && !pathStr.contains(".git");
+                        return !pathStr.contains("target") && !pathStr.contains("build") && !pathStr.contains("node_modules") 
+                            && !pathStr.contains(".git") && !pathStr.contains(".idea") && !pathStr.contains("dist") 
+                            && !pathStr.contains("vendor") && !pathStr.contains("out");
                     })
                     .map(p -> {
                         try {

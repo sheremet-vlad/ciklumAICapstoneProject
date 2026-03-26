@@ -39,6 +39,7 @@ public class AnalysisService {
                 .apiKey(apiKey)
                 .modelName("gemini-2.5-flash")
                 .temperature(0.0)
+                .timeout(java.time.Duration.ofMinutes(5))
                 .build();
 
         RepositoryReaderTool readerTool = new RepositoryReaderTool(projectDir);
@@ -46,7 +47,7 @@ public class AnalysisService {
 
         ProjectAgent agent = AiServices.builder(ProjectAgent.class)
                 .chatLanguageModel(model)
-                .chatMemory(MessageWindowChatMemory.withMaxMessages(20))
+                .chatMemory(MessageWindowChatMemory.withMaxMessages(100)) // Increased drastically for big projects
                 .tools(readerTool, writerTool)
                 .contentRetriever(rag.getContentRetriever())
                 .build();
